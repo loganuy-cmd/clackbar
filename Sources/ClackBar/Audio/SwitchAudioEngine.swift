@@ -3,23 +3,20 @@ import Carbon.HIToolbox
 import Foundation
 
 public final class SwitchAudioEngine {
-    private final class Voice {
-        let player = AVAudioPlayerNode()
-        let varispeed = AVAudioUnitVarispeed()
-    }
-
     private struct LoadedPackBuffers {
         let pack: SwitchPack
         var downBuffers: [KeySoundCategory: [AVAudioPCMBuffer]] = [:]
         var upBuffers: [KeySoundCategory: [AVAudioPCMBuffer]] = [:]
     }
 
-    public static let voiceCount = 24
+    public static let voiceCount = 20
     private static let engineSampleRate: Double = 48_000.0
 
     private var engine: AVAudioEngine?
+    private var subMixer: AVAudioMixerNode?
+    private var varispeed: AVAudioUnitVarispeed?
+    private var players: [AVAudioPlayerNode] = []
     private let stereoFormat: AVAudioFormat
-    private var voices: [Voice] = []
     private var nextVoiceIndex: Int = 0
     private let lock = NSLock()
 
@@ -64,15 +61,25 @@ public final class SwitchAudioEngine {
     }
 
     private func setupAudioGraph(_ eng: AVAudioEngine) {
-        voices.reserveCapacity(Self.voiceCount)
+        let mixer = AVAudioMixerNode()
+        let vari = AVAudioUnitVarispeed()
+        eng.attach(mixer)
+        eng.attach(vari)
+
+        players.reserveCapacity(Self.voiceCount)
         for _ in 0..<Self.voiceCount {
-            let voice = Voice()
-            eng.attach(voice.player)
-            eng.attach(voice.varispeed)
-            eng.connect(voice.player, to: voice.varispeed, format: stereoFormat)
-            eng.connect(voice.varispeed, to: eng.mainMixerNode, format: stereoFormat)
-            voices.append(voice)
+            let player = AVAudioPlayerNode()
+            eng.attach(player)
+            eng.connect(player, to: mixer, format: stereoFormat)
+            players.append(player)
         }
+
+        eng.connect(mixer, to: vari, format: stereoFormat)
+        // Connect with nil format so varispeed adapts cleanly to any macOS output device sample rate
+        eng.connect(vari, to: eng.mainMixerNode, format: nil)
+
+        self.subMixer = mixer
+        self.varispeed = vari
         eng.mainMixerNode.outputVolume = 1.0
         eng.prepare()
     }
@@ -82,9 +89,6 @@ public final class SwitchAudioEngine {
         if !eng.isRunning {
             do {
                 try eng.start()
-                for voice in voices where !voice.player.isPlaying {
-                    voice.player.play()
-                }
             } catch {
                 // Temporarily unavailable audio output device
             }
@@ -158,7 +162,6 @@ public final class SwitchAudioEngine {
 
         let mapped = KeyCodeMapper.map(keyCode: keyCode)
 
-        // Ensure pack is loaded
         lock.lock()
         if cachedPacks[packID] == nil {
             lock.unlock()
@@ -188,39 +191,34 @@ public final class SwitchAudioEngine {
         let bufferIndex = mapped.variantSeed % buffers.count
         let buffer = buffers[bufferIndex]
 
-        // Calculate natural playback rate (tone shift + row cavity + micro random variation)
         let variationSpan = Float(max(0.0, min(0.12, settings.pitchVariation)))
         let jitter = variationSpan > 0 ? Float.random(in: -variationSpan...variationSpan) : 0.0
         let rawRate = Float(settings.toneShift) * (1.0 + mapped.rowToneOffset + jitter)
         let clampedRate = max(0.5, min(2.0, rawRate))
 
-        // Calculate volume
         let phaseGain: Float = (phase == .up) ? Float(settings.releaseVolumeMultiplier) : 1.0
         let volumeJitter = Float.random(in: 0.94...1.0)
         let volume = max(0.0, min(1.5, Float(settings.masterVolume) * phaseGain * volumeJitter))
-
-        // Calculate subtle keyboard spatial pan
         let pan = max(-1.0, min(1.0, mapped.horizontalPosition * Float(settings.spatialPanning)))
 
-        if audioEnabled, let eng = engine, !voices.isEmpty {
-            let voice = voices[nextVoiceIndex]
-            nextVoiceIndex = (nextVoiceIndex + 1) % voices.count
+        if audioEnabled, let eng = engine, let vari = varispeed, !players.isEmpty {
+            let player = players[nextVoiceIndex]
+            nextVoiceIndex = (nextVoiceIndex + 1) % players.count
 
             if !eng.isRunning {
                 startEngineIfNeeded()
             }
-            voice.varispeed.rate = clampedRate
-            voice.player.volume = volume
-            voice.player.pan = pan
-            if !voice.player.isPlaying {
-                voice.player.play()
+            vari.rate = clampedRate
+            player.volume = volume
+            player.pan = pan
+            if !player.isPlaying {
+                player.play()
             }
-            voice.player.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
+            player.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
         }
         lock.unlock()
     }
 
-    /// Plays a realistic multi-key typing cadence to audition a switch pack immediately.
     public func playPreviewSequence(packID: String, settings: SettingsStore) {
         previewTask?.cancel()
         _ = preloadPack(id: packID)
@@ -264,7 +262,6 @@ public final class SwitchAudioEngine {
             return nil
         }
 
-        // Fast path when sample rate matches 48 kHz
         if abs(srcFormat.sampleRate - Self.engineSampleRate) < 1.0,
            let srcChannels = srcBuffer.floatChannelData,
            let dstBuffer = AVAudioPCMBuffer(pcmFormat: stereoFormat, frameCapacity: srcBuffer.frameLength),
@@ -281,7 +278,6 @@ public final class SwitchAudioEngine {
             return dstBuffer
         }
 
-        // General path via AVAudioConverter if a custom WAV has a different sample rate
         guard let converter = AVAudioConverter(from: srcFormat, to: stereoFormat) else { return nil }
         let ratio = Self.engineSampleRate / srcFormat.sampleRate
         let outCapacity = AVAudioFrameCount(Double(srcBuffer.frameLength) * ratio + 64)

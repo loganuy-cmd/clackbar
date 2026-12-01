@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClackBar — Real Mechanical Switch Sounds for macOS</title>
+  <meta name="description" content="Turn every keystroke on your Mac into Drop Holy Panda, NovelKeys Cream, Gateron Ink Black, Topre, Cherry MX, and more. Sub-5ms native CoreAudio menu bar app." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0a0b0e;
+      --bg-chassis: #12141a;
+      --bg-plate: #181b23;
+      --bg-key-top: #232733;
+      --bg-key-side: #14171f;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(255, 255, 255, 0.16);
+      --text-primary: #f4f3ef;
+      --text-muted: #9ca3b4;
+      --text-dim: #636b7e;
+      --brass: #f59e0b;
+      --brass-bright: #fbbf24;
+      --brass-glow: rgba(245, 158, 11, 0.22);
+      --active-accent: #f59e0b;
+      --emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 158, 11, 0.13), transparent 65%),
+        radial-gradient(circle at 85% 35%, rgba(99, 102, 241, 0.07), transparent 45%),
+        var(--bg-obsidian);
+      position: relative;
+    }
+
+    /* Subtle anodized grain texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Top Nav */
+    header {
+      border-bottom: 1px solid var(--border-hairline);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 11, 14, 0.78);
+    }
+
+    .nav-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+    }
+
+    .stem-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(160deg, #252936, #141720);
+      border: 1px solid var(--border-highlight);
+      box-shadow: 0 3px 0 #090a0e, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .stem-cross {
+      width: 16px;
+      height: 16px;
+      border: 1.8px solid var(--brass);
+      border-radius: 4px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .stem-cross::before,
+    .stem-cross::after {
+      content: "";
+      position: absolute;
+      background: var(--brass-bright);
+      border-radius: 1px;
+    }
+    .stem-cross::before { width: 8px; height: 2px; }
+    .stem-cross::after { width: 2px; height: 8px; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-cta {
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--brass-bright) !important;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--brass);
+      color: #0b0c0e !important;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 76px 0 56px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--brass-bright);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      margin-bottom: 22px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(3.1rem, 5.4vw, 4.65rem);
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      margin-bottom: 22px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--brass-bright);
+    }
+
+    .hero-lead {
+      font-size: 1.08rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      max-width: 510px;
+      margin-bottom: 32px;
+    }
+
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 500px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 24px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #0b0c0e;
+      font-weight: 700;
+      font-size: 0.98rem;
+      box-shadow:
+        0 4px 0 #b45309,
+        0 14px 32px rgba(245, 158, 11, 0.28);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-download:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 #b45309,
+        0 18px 36px rgba(245, 158, 11, 0.36);
+    }
+
+    .btn-download:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #b45309;
+    }
+
+    .btn-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      font-weight: 600;
+      opacity: 0.78;
+      padding-left: 10px;
+      border-left: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    .terminal-box {
+      background: #0d0f14;
+      border: 1px solid var(--border-hairline);
+      border-radius: 11px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .terminal-box code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #d5dbe8;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .terminal-box code span {
+      color: var(--brass);
+      user-select: none;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      background: var(--bg-plate);
+      color: var(--text-primary);
+      border: 1px solid var(--border-highlight);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--brass);
+      color: var(--brass-bright);
+    }
+
+    .install-caption {
+      font-size: 0.77rem;
+      color: var(--text-dim);
+    }
+
+    /* Interactive Aluminum Macro-Keyboard Tester */
+    .tester-chassis {
+      background: linear-gradient(165deg, #1b1f2a 0%, #101218 100%);
+      border: 1px solid var(--border-highlight);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      position: relative;
+    }
+
+    .chassis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .chassis-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .led-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--active-accent);
+      box-shadow: 0 0 12px var(--active-accent);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .live-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      color: var(--brass-bright);
+      background: rgba(245, 158, 11, 0.1);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    /* Switch selector pills */
+    .switch-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .sw-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sw-pill:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .sw-pill.active {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: var(--active-accent);
+      box-shadow: inset 0 0 0 1px var(--active-accent);
+    }
+
+    .sw-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .sw-pill-text strong {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .sw-pill-text span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    /* Sculpted 3D Keycap Plate */
+    .plate-well {
+      background: #090a0d;
+      border-radius: 15px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.8);
+      margin-bottom: 16px;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    .key-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .keycap {
+      flex: 1;
+      height: 58px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #2a2f3d 0%, #1e222d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 6px 0 #0f1117,
+        0 8px 14px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 0.92rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 11px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.045s ease, box-shadow 0.045s ease, border-color 0.12s ease;
+      position: relative;
+    }
+
+    .keycap.space {
+      flex: 2.6;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .keycap.enter {
+      flex: 1.4;
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #0b0c0e;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow:
+        0 6px 0 #78350f,
+        0 8px 14px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .keycap .sub {
+      font-size: 0.62rem;
+      opacity: 0.55;
+      font-weight: 500;
+    }
+
+    .keycap.pressed,
+    .keycap:active {
+      transform: translateY(5px);
+      box-shadow:
+        0 1px 0 #0f1117,
+        0 2px 4px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .keycap.enter.pressed,
+    .keycap.enter:active {
+      box-shadow:
+        0 1px 0 #78350f,
+        0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .space-bar-line {
+      width: 48px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Tone & Volume mini-controls */
+    .tuning-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--brass);
+      cursor: pointer;
+    }
+
+    /* Switch Roster Grid */
+    .section {
+      padding: 72px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 36px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.1rem, 3.6vw, 3rem);
+      line-height: 1.05;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      max-width: 460px;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 14px;
+    }
+
+    .roster-card {
+      background: var(--bg-chassis);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 18px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .roster-card:hover {
+      border-color: rgba(245, 158, 11, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .roster-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .roster-type {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .roster-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .roster-card p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+    }
+
+    /* Setup Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .step-card {
+      background: var(--bg-chassis);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--brass-bright);
+      margin-bottom: 12px;
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .step-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.58;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 36px 0 48px;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 44px;
+      }
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .switch-pills {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="stem-mark"><div class="stem-cross"></div></div>
+        <span>ClackBar</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#switches">15 Switch Packs</a>
+        <a href="#setup">Quick Setup</a>
+        <a href="https://github.com/loganuy-cmd/clackbar" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="https://github.com/loganuy-cmd/clackbar/releases/latest/download/ClackBar.dmg">Download .DMG</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">
+          <span class="pulse-dot"></span>
+          <span>macOS 14+ Universal · Apple Silicon &amp; Intel</span>
+        </div>
+        <h1>Every keystroke, <em>custom-built</em> mechanical feel.</h1>
+        <p class="hero-lead">
+          ClackBar lives quietly in your macOS menu bar and plays real 48 kHz studio recordings of iconic mechanical switches—complete with distinct Spacebar, Enter, Backspace, upstroke return, and Thock ↔ Clack tuning across every app.
+        </p>
+
+        <div class="cta-stack">
+          <div class="btn-row">
+            <a class="btn-download" href="https://github.com/loganuy-cmd/clackbar/releases/latest/download/ClackBar.dmg">
+              <span>⬇ Download ClackBar.dmg</span>
+              <span class="btn-meta">v1.0 · 3.0 MB</span>
+            </a>
+          </div>
+
+          <div class="terminal-box">
+            <code id="installCmd"><span>$ </span>curl -fsSL https://loganuy-cmd.github.io/clackbar/install.sh | bash</code>
+            <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+          </div>
+          <p class="install-caption">
+            Tip: The 1-line Terminal command installs straight into <code>/Applications</code> and clears macOS Gatekeeper automatically.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Live Audio Tester -->
+      <div class="tester-chassis">
+        <div class="chassis-header">
+          <div class="chassis-title">
+            <span class="led-indicator" id="ledDot"></span>
+            <span id="activeSwitchTitle">DROP HOLY PANDA · TACTILE</span>
+          </div>
+          <span class="live-hint">Press your real keyboard!</span>
+        </div>
+
+        <div class="switch-pills" id="switchPills">
+          <button class="sw-pill active" data-switch="holy-panda" data-label="DROP HOLY PANDA · TACTILE" data-color="#f59e0b" type="button">
+            <span class="sw-dot" style="background:#f59e0b"></span>
+            <span class="sw-pill-text"><strong>Holy Panda</strong><span>Poppy Tactile</span></span>
+          </button>
+          <button class="sw-pill" data-switch="novelkeys-cream" data-label="NOVELKEYS CREAM · LINEAR" data-color="#fde047" type="button">
+            <span class="sw-dot" style="background:#fde047"></span>
+            <span class="sw-pill-text"><strong>NK Cream</strong><span>Creamy POM</span></span>
+          </button>
+          <button class="sw-pill" data-switch="gateron-ink-black" data-label="GATERON INK BLACK · LINEAR" data-color="#6366f1" type="button">
+            <span class="sw-dot" style="background:#6366f1"></span>
+            <span class="sw-pill-text"><strong>Ink Black</strong><span>Deep Thock</span></span>
+          </button>
+          <button class="sw-pill" data-switch="durock-alpaca" data-label="DUROCK ALPACA · LINEAR" data-color="#ec4899" type="button">
+            <span class="sw-dot" style="background:#ec4899"></span>
+            <span class="sw-pill-text"><strong>Alpaca</strong><span>Crisp Linear</span></span>
+          </button>
+          <button class="sw-pill" data-switch="cherry-mx-blue" data-label="CHERRY MX BLUE · CLICKY" data-color="#3b82f6" type="button">
+            <span class="sw-dot" style="background:#3b82f6"></span>
+            <span class="sw-pill-text"><strong>MX Blue</strong><span>Sharp Click</span></span>
+          </button>
+          <button class="sw-pill" data-switch="topre" data-label="TOPRE CAPACITIVE · DOME" data-color="#8b5cf6" type="button">
+            <span class="sw-dot" style="background:#8b5cf6"></span>
+            <span class="sw-pill-text"><strong>Topre</strong><span>Raindrop Thock</span></span>
+          </button>
+        </div>
+
+        <div class="plate-well">
+          <div class="key-row">
+            <div class="keycap" data-key="KeyC" data-type="alpha"><span>C</span><span class="sub">R3</span></div>
+            <div class="keycap" data-key="KeyL" data-type="alpha"><span>L</span><span class="sub">R2</span></div>
+            <div class="keycap" data-key="KeyA" data-type="alpha"><span>A</span><span class="sub">R2</span></div>
+            <div class="keycap" data-key="KeyK" data-type="alpha"><span>K</span><span class="sub">R2</span></div>
+          </div>
+          <div class="key-row">
+            <div class="keycap space" data-key="Space" data-type="space">
+              <div class="space-bar-line"></div>
+            </div>
+            <div class="keycap enter" data-key="Enter" data-type="enter">
+              <span>RETURN</span>
+              <span class="sub">↵</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tuning-bar">
+          <div class="slider-wrap">
+            <span>Thock</span>
+            <input type="range" id="toneSlider" min="0.82" max="1.18" step="0.01" value="1.00" />
+            <span>Clack</span>
+          </div>
+          <span id="toneReadout">1.00×</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="switches">
+      <div class="section-head">
+        <div>
+          <h2>15 Bundled Enthusiast Switches</h2>
+        </div>
+        <p class="section-sub">
+          Every switch pack ships inside the 3 MB app with separate key-down and key-up recordings, stereo keyboard panning, per-app auto-mute exclusions, and <code>⌘⇧M</code> instant mute.
+        </p>
+      </div>
+
+      <div class="roster-grid">
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#f59e0b"></span><span class="roster-type">Tactile</span></div><h3>Drop Holy Panda</h3><p>Rounded tactile bump with a crisp, poppy Halo stem return.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#fde047"></span><span class="roster-type">Linear</span></div><h3>NovelKeys Cream</h3><p>Self-lubricating POM housing delivering warm, creamy midrange clack.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#6366f1"></span><span class="roster-type">Linear</span></div><h3>Gateron Ink Black</h3><p>Smoky housing heavy linear prized for deep, muted thock.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#8b5cf6"></span><span class="roster-type">Topre</span></div><h3>Topre Capacitive</h3><p>Japanese electro-capacitive rubber-dome switch with raindrop thock.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#ec4899"></span><span class="roster-type">Linear</span></div><h3>Durock Alpaca</h3><p>Ultra-smooth linear with a lively, marble-like pop on bottom-out.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#14b8a6"></span><span class="roster-type">Linear</span></div><h3>Turquoise Tealios</h3><p>Glass-smooth linear travel paired with clean, bright acoustics.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#b45309"></span><span class="roster-type">Tactile</span></div><h3>Cherry MX Brown (PBT)</h3><p>Light everyday coding tactile recorded on textured PBT keycaps.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#3b82f6"></span><span class="roster-type">Clicky</span></div><h3>Cherry MX Blue (PBT)</h3><p>Iconic high-pitched click-jacket snap on every actuation.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#1d4ed8"></span><span class="roster-type">Clicky</span></div><h3>Kailh Box Navy</h3><p>Thick click-bar switch with bold snap on both press and release.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#f87171"></span><span class="roster-type">Linear</span></div><h3>Cherry MX Red (PBT)</h3><p>Feather-light classic linear recorded with thick PBT keycaps.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#ef4444"></span><span class="roster-type">Linear</span></div><h3>Gateron Ink Red</h3><p>Fast, responsive linear Ink housing with clean bottom-out.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#94a3b8"></span><span class="roster-type">Linear</span></div><h3>Cherry MX Black (PBT)</h3><p>Heavy classic linear with controlled, subdued acoustics.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#d4d4d8"></span><span class="roster-type">Tactile</span></div><h3>Everglide Oreo</h3><p>Snappy tactile bump with crisp polycarbonate resonance.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#38bdf8"></span><span class="roster-type">Clicky</span></div><h3>Alps SKCM Blue</h3><p>Rare vintage complicated click-leaf switch with deep resonance.</p></div>
+        <div class="roster-card"><div class="roster-top"><span class="sw-dot" style="background:#d97706"></span><span class="roster-type">Clicky</span></div><h3>IBM Buckling Spring</h3><p>Legendary 1980s Model M metallic coil spring ping and clack.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="setup">
+      <div class="section-head">
+        <div>
+          <h2>Up and Clacking in 30 Seconds</h2>
+        </div>
+        <p class="section-sub">
+          ClackBar never records or logs what you type—it only triggers local audio buffers in RAM with sub-5ms latency.
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">STEP 01</span>
+          <h3>Install to Applications</h3>
+          <p>
+            Run the 1-line Terminal command above, or open <strong>ClackBar.dmg</strong> and drag ClackBar into <strong>Applications</strong>. <em>(If opening the DMG directly, click "Open Anyway" once under System Settings → Privacy &amp; Security.)</em>
+          </p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 02</span>
+          <h3>Enable System-Wide Access</h3>
+          <p>
+            Click the orange <strong>Enable System-Wide…</strong> button at the top of ClackBar and flip <strong>ClackBar</strong> ON in <strong>System Settings → Accessibility</strong>.
+          </p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 03</span>
+          <h3>Pick Your Switch &amp; Tune</h3>
+          <p>
+            Close the window anytime—ClackBar stays in your top-right menu bar. Dial in volume, Thock ↔ Clack tone, app exclusions (like Zoom), or press <code>⌘⇧M</code> to mute.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>ClackBar for macOS · Native Swift &amp; CoreAudio</span>
+      <span>Switch audio samples MIT-licensed (Thomas Lai / kbsim &amp; Hai Nguyen / Mechvibes)</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let ctx = null;
+      const cache = {};
+      let activeSwitch = 'holy-panda';
+      let toneRate = 1.0;
+
+      function ensureContext() {
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      async function loadClip(sw, kind) {
+        const key = `${sw}:${kind}`;
+        if (cache[key]) return cache[key];
+        const ac = ensureContext();
+        const res = await fetch(`sounds/${sw}/${kind}.wav`);
+        const arr = await res.arrayBuffer();
+        const buf = await ac.decodeAudioData(arr);
+        cache[key] = buf;
+        return buf;
+      }
+
+      function preloadSwitch(sw) {
+        ['down', 'up', 'space', 'enter'].forEach(k => loadClip(sw, k).catch(() => {}));
+      }
+
+      async function triggerSound(kind, gainVal = 0.9) {
+        try {
+          const ac = ensureContext();
+          const buf = await loadClip(activeSwitch, kind);
+          const src = ac.createBufferSource();
+          const gain = ac.createGain();
+          src.buffer = buf;
+          const jitter = (Math.random() - 0.5) * 0.04;
+          src.playbackRate.value = Math.max(0.6, Math.min(1.6, toneRate * (1 + jitter)));
+          gain.gain.value = gainVal;
+          src.connect(gain);
+          gain.connect(ac.destination);
+          src.start(0);
+        } catch (_) {}
+      }
+
+      // Switch selector pills
+      const pills = document.querySelectorAll('.sw-pill');
+      const titleEl = document.getElementById('activeSwitchTitle');
+      const ledDot = document.getElementById('ledDot');
+
+      pills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          pills.forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeSwitch = pill.dataset.switch;
+          titleEl.textContent = pill.dataset.label;
+          const color = pill.dataset.color || '#f59e0b';
+          document.documentElement.style.setProperty('--active-accent', color);
+          ledDot.style.background = color;
+          ledDot.style.boxShadow = `0 0 12px ${color}`;
+          preloadSwitch(activeSwitch);
+          triggerSound('down', 0.9);
+          setTimeout(() => triggerSound('up', 0.55), 55);
+        });
+      });
+
+      // On-screen 3D keycaps
+      const keycaps = document.querySelectorAll('.keycap');
+      const keyMap = {};
+      keycaps.forEach(cap => {
+        keyMap[cap.dataset.key] = cap;
+        const type = cap.dataset.type;
+        const downKind = type === 'space' ? 'space' : (type === 'enter' ? 'enter' : 'down');
+
+        cap.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          cap.classList.add('pressed');
+          triggerSound(downKind, 0.92);
+        });
+        const release = () => {
+          if (cap.classList.contains('pressed')) {
+            cap.classList.remove('pressed');
+            triggerSound('up', 0.55);
+          }
+        };
+        cap.addEventListener('pointerup', release);
+        cap.addEventListener('pointerleave', release);
+      });
+
+      // Real physical keyboard listener on the webpage!
+      const heldKeys = new Set();
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat || e.metaKey || e.ctrlKey) return;
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        heldKeys.add(e.code);
+
+        let kind = 'down';
+        if (e.code === 'Space') {
+          e.preventDefault();
+          kind = 'space';
+        } else if (e.code === 'Enter') {
+          kind = 'enter';
+        }
+        triggerSound(kind, 0.9);
+
+        const cap = keyMap[e.code] || keycaps[e.keyCode % 4];
+        if (cap) cap.classList.add('pressed');
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (!heldKeys.has(e.code)) return;
+        heldKeys.delete(e.code);
+        triggerSound('up', 0.52);
+        keycaps.forEach(c => c.classList.remove('pressed'));
+      });
+
+      // Tone slider
+      const toneSlider = document.getElementById('toneSlider');
+      const toneReadout = document.getElementById('toneReadout');
+      toneSlider.addEventListener('input', () => {
+        toneRate = parseFloat(toneSlider.value);
+        toneReadout.textContent = `${toneRate.toFixed(2)}×`;
+      });
+
+      // Copy install command
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.addEventListener('click', async () => {
+        const cmd = 'curl -fsSL https://loganuy-cmd.github.io/clackbar/install.sh | bash';
+        await navigator.clipboard.writeText(cmd);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+      });
+
+      // Preload initial switch on first pointer move
+      window.addEventListener('pointermove', () => preloadSwitch(activeSwitch), { once: true });
+    })();
+  </script>
+</body>
+</html>

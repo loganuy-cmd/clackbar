@@ -32,12 +32,8 @@ public final class GlobalKeyMonitor: ObservableObject {
     }
 
     public func start(promptIfNeeded: Bool = false) {
-        refreshTrustStatus(prompt: promptIfNeeded)
         installLocalFallbackMonitor()
-
-        if isAccessibilityTrusted {
-            installGlobalEventTap()
-        }
+        _ = refreshTrustStatus(prompt: promptIfNeeded)
         startPermissionPolling()
     }
 
@@ -68,8 +64,9 @@ public final class GlobalKeyMonitor: ObservableObject {
         if isAccessibilityTrusted != trusted {
             isAccessibilityTrusted = trusted
         }
+
         if trusted && !isGlobalTapActive {
-            installGlobalEventTap()
+            installGlobalEventTap(preferAccessibilityTap: axTrusted)
         } else if !trusted && isGlobalTapActive {
             teardownGlobalEventTap()
         }
@@ -77,16 +74,45 @@ public final class GlobalKeyMonitor: ObservableObject {
     }
 
     public func requestAccessibilityPermission() {
-        // Trigger macOS native prompt which automatically registers ClackBar in Accessibility list
+        let axNow = AXIsProcessTrusted()
+        let listenNow = CGPreflightListenEventAccess()
+        if axNow || listenNow {
+            if isGlobalTapActive {
+                teardownGlobalEventTap()
+            }
+            installGlobalEventTap(preferAccessibilityTap: axNow)
+            isAccessibilityTrusted = true
+            return
+        }
+
+        // Clear any stale ad-hoc CDHash entry from an earlier build so macOS registers this exact binary
+        let bundleID = Bundle.main.bundleIdentifier ?? "com.logan.clackbar"
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+        proc.arguments = ["reset", "Accessibility", bundleID]
+        try? proc.run()
+        proc.waitUntilExit()
+
+        // Trigger macOS Accessibility prompt so this exact binary's CDHash is registered
         let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
         let options = [key: true] as CFDictionary
-        let axTrusted = AXIsProcessTrustedWithOptions(options)
-        let listenTrusted = CGPreflightListenEventAccess() || CGRequestListenEventAccess()
+        _ = AXIsProcessTrustedWithOptions(options)
+        openSystemAccessibilitySettings()
+    }
 
-        if axTrusted || listenTrusted {
-            _ = refreshTrustStatus(prompt: false)
-        } else {
-            openSystemAccessibilitySettings()
+    public func resetAndPromptPermission() {
+        teardownGlobalEventTap()
+        isAccessibilityTrusted = false
+
+        let bundleID = Bundle.main.bundleIdentifier ?? "com.logan.clackbar"
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+        proc.arguments = ["reset", "Accessibility", bundleID]
+        try? proc.run()
+        proc.waitUntilExit()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            self?.requestAccessibilityPermission()
         }
     }
 
@@ -98,13 +124,15 @@ public final class GlobalKeyMonitor: ObservableObject {
 
     private func startPermissionPolling() {
         permissionPollTimer?.invalidate()
-        permissionPollTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
             guard let self else { return }
             _ = self.refreshTrustStatus(prompt: false)
         }
+        RunLoop.main.add(timer, forMode: .common)
+        permissionPollTimer = timer
     }
 
-    private func installGlobalEventTap() {
+    private func installGlobalEventTap(preferAccessibilityTap: Bool) {
         guard eventTap == nil && globalNSEventMonitor == nil else { return }
 
         let mask: CGEventMask =
@@ -114,10 +142,24 @@ public final class GlobalKeyMonitor: ObservableObject {
 
         let refcon = Unmanaged.passUnretained(self).toOpaque()
 
+        // IMPORTANT:
+        // - `.defaultTap` checks `kTCCServiceAccessibility` (System Settings > Accessibility).
+        //   Our callback returns `Unmanaged.passUnretained(event)` immediately so events are never altered.
+        // - `.listenOnly` checks `kTCCServiceListenEvent` (System Settings > Input Monitoring).
+        let primaryOption: CGEventTapOptions = preferAccessibilityTap ? .defaultTap : .listenOnly
+        let fallbackOption: CGEventTapOptions = preferAccessibilityTap ? .listenOnly : .defaultTap
+
         if let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
-            options: .listenOnly,
+            options: primaryOption,
+            eventsOfInterest: mask,
+            callback: globalKeyTapCallback,
+            userInfo: refcon
+        ) ?? CGEvent.tapCreate(
+            tap: .cgSessionEventTap,
+            place: .headInsertEventTap,
+            options: fallbackOption,
             eventsOfInterest: mask,
             callback: globalKeyTapCallback,
             userInfo: refcon
@@ -132,7 +174,7 @@ public final class GlobalKeyMonitor: ObservableObject {
             return
         }
 
-        // Secondary fallback via NSEvent global monitor if Accessibility is granted
+        // Fallback via NSEvent global monitor
         globalNSEventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] nsEvent in
             guard let self, let cgEvent = nsEvent.cgEvent else { return }
             self.handleCGEvent(type: cgEvent.type, event: cgEvent)
