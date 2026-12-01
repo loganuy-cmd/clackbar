@@ -1,0 +1,61 @@
+{
+  "id": "turquoise-tealios",
+  "name": "Turquoise Tealios",
+  "brand": "ZealPC / Gateron",
+  "category": "Linear",
+  "feelTags": [
+    "Bright",
+    "Glass-Smooth",
+    "Clacky"
+  ],
+  "accentHex": "#14B8A6",
+  "description": "Bright, crisp housing resonance paired with an effortless linear travel.",
+  "author": "Thomas Lai (tplai)",
+  "license": "MIT",
+  "samples": {
+    "alpha": {
+      "down": [
+        "alpha_down_0.wav",
+        "alpha_down_1.wav",
+        "alpha_down_2.wav",
+        "alpha_down_3.wav",
+        "alpha_down_4.wav"
+      ],
+      "up": [
+        "alpha_up_0.wav"
+      ]
+    },
+    "space": {
+      "down": [
+        "space_down.wav"
+      ],
+      "up": [
+        "space_up.wav"
+      ]
+    },
+    "enter": {
+      "down": [
+        "enter_down.wav"
+      ],
+      "up": [
+        "enter_up.wav"
+      ]
+    },
+    "backspace": {
+      "down": [
+        "backspace_down.wav"
+      ],
+      "up": [
+        "backspace_up.wav"
+      ]
+    },
+    "modifier": {
+      "down": [
+        "modifier_down.wav"
+      ],
+      "up": [
+        "modifier_up.wav"
+      ]
+    }
+  }
+}

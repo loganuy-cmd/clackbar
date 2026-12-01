@@ -1,0 +1,923 @@
+[
+  {
+    "id": "holy-panda",
+    "name": "Drop Holy Panda",
+    "brand": "Drop",
+    "category": "Tactile",
+    "feelTags": [
+      "Tactile",
+      "Poppy",
+      "Snappy"
+    ],
+    "accentHex": "#F59E0B",
+    "description": "Pronounced rounded tactile bump with a crisp, poppy Halo stem sound.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "cherry-mx-brown",
+    "name": "Cherry MX Brown (PBT)",
+    "brand": "Cherry",
+    "category": "Tactile",
+    "feelTags": [
+      "Tactile",
+      "Light",
+      "PBT"
+    ],
+    "accentHex": "#B45309",
+    "description": "Classic light tactile bump recorded with textured PBT keycaps for balanced everyday typing.",
+    "author": "Hai Nguyen (Mechvibes) / Thomas Lai",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav",
+          "alpha_down_5.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "everglide-oreo",
+    "name": "Everglide Oreo",
+    "brand": "Everglide",
+    "category": "Tactile",
+    "feelTags": [
+      "Tactile",
+      "Clacky",
+      "Crisp"
+    ],
+    "accentHex": "#D4D4D8",
+    "description": "Snappy tactile switch with clean mid-high polycarbonate resonance.",
+    "author": "Hai Nguyen (Mechvibes) / Thomas Lai",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav",
+          "alpha_down_5.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "novelkeys-cream",
+    "name": "NovelKeys Cream",
+    "brand": "NovelKeys",
+    "category": "Linear",
+    "feelTags": [
+      "Creamy",
+      "Linear",
+      "POM"
+    ],
+    "accentHex": "#FDE047",
+    "description": "Full self-lubricating POM housing and stem delivering the signature warm creamy clack.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "gateron-ink-black",
+    "name": "Gateron Ink Black",
+    "brand": "Gateron",
+    "category": "Linear",
+    "feelTags": [
+      "Thocky",
+      "Deep",
+      "Smooth"
+    ],
+    "accentHex": "#6366F1",
+    "description": "Smoky housing heavy linear prized for a deep, low-pitched thocky bottom-out.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "gateron-ink-red",
+    "name": "Gateron Ink Red",
+    "brand": "Gateron",
+    "category": "Linear",
+    "feelTags": [
+      "Smooth",
+      "Linear",
+      "Clean"
+    ],
+    "accentHex": "#EF4444",
+    "description": "Lighter spring weight Ink housing linear with fast, clean acoustics.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "durock-alpaca",
+    "name": "Durock Alpaca",
+    "brand": "Durock",
+    "category": "Linear",
+    "feelTags": [
+      "Poppy",
+      "Crisp",
+      "Linear"
+    ],
+    "accentHex": "#EC4899",
+    "description": "Ultra-smooth linear with a lively, marble-like pop on every keystroke.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "turquoise-tealios",
+    "name": "Turquoise Tealios",
+    "brand": "ZealPC / Gateron",
+    "category": "Linear",
+    "feelTags": [
+      "Bright",
+      "Glass-Smooth",
+      "Clacky"
+    ],
+    "accentHex": "#14B8A6",
+    "description": "Bright, crisp housing resonance paired with an effortless linear travel.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "cherry-mx-red",
+    "name": "Cherry MX Red (PBT)",
+    "brand": "Cherry",
+    "category": "Linear",
+    "feelTags": [
+      "Light",
+      "Linear",
+      "PBT"
+    ],
+    "accentHex": "#F87171",
+    "description": "Classic feather-light linear switch paired with thick PBT keycaps.",
+    "author": "Hai Nguyen (Mechvibes) / Thomas Lai",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav",
+          "alpha_down_5.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "cherry-mx-black",
+    "name": "Cherry MX Black (PBT)",
+    "brand": "Cherry",
+    "category": "Linear",
+    "feelTags": [
+      "Heavy",
+      "Controlled",
+      "PBT"
+    ],
+    "accentHex": "#94A3B8",
+    "description": "Firm, deliberate classic linear switch with a solid, subdued bottom-out.",
+    "author": "Hai Nguyen (Mechvibes) / Thomas Lai",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav",
+          "alpha_down_5.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "cherry-mx-blue",
+    "name": "Cherry MX Blue (PBT)",
+    "brand": "Cherry",
+    "category": "Clicky",
+    "feelTags": [
+      "Clicky",
+      "Crisp",
+      "Iconic"
+    ],
+    "accentHex": "#3B82F6",
+    "description": "Unmistakable high-pitched click jacket snap on every single actuation.",
+    "author": "Hai Nguyen (Mechvibes) / Thomas Lai",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav",
+          "alpha_down_5.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "kailh-box-navy",
+    "name": "Kailh Box Navy",
+    "brand": "Kailh",
+    "category": "Clicky",
+    "feelTags": [
+      "Thick Click",
+      "Heavy",
+      "Click Bar"
+    ],
+    "accentHex": "#1D4ED8",
+    "description": "Heavy thick click-bar switch producing a bold snap on both press and return.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "alps-skcm-blue",
+    "name": "Alps SKCM Blue",
+    "brand": "Alps Electric",
+    "category": "Clicky",
+    "feelTags": [
+      "Vintage Clicky",
+      "Deep Click",
+      "Rare"
+    ],
+    "accentHex": "#38BDF8",
+    "description": "Sought-after vintage Alps complicated click-leaf switch with a resonant, full-bodied click.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav",
+          "alpha_up_1.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "ibm-buckling-spring",
+    "name": "IBM Buckling Spring",
+    "brand": "IBM Model M",
+    "category": "Clicky",
+    "feelTags": [
+      "Vintage",
+      "Pingy",
+      "Model M"
+    ],
+    "accentHex": "#D97706",
+    "description": "Legendary 1980s IBM Model M buckling coil spring with metallic ring and clack.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  },
+  {
+    "id": "topre",
+    "name": "Topre Capacitive",
+    "brand": "Topre",
+    "category": "Topre",
+    "feelTags": [
+      "Thock",
+      "Electro-Capacitive",
+      "Raindrop"
+    ],
+    "accentHex": "#8B5CF6",
+    "description": "Refined Japanese electro-capacitive dome-with-spring switch famous for warm raindrop thock.",
+    "author": "Thomas Lai (tplai)",
+    "license": "MIT",
+    "samples": {
+      "alpha": {
+        "down": [
+          "alpha_down_0.wav",
+          "alpha_down_1.wav",
+          "alpha_down_2.wav",
+          "alpha_down_3.wav",
+          "alpha_down_4.wav"
+        ],
+        "up": [
+          "alpha_up_0.wav"
+        ]
+      },
+      "space": {
+        "down": [
+          "space_down.wav"
+        ],
+        "up": [
+          "space_up.wav"
+        ]
+      },
+      "enter": {
+        "down": [
+          "enter_down.wav"
+        ],
+        "up": [
+          "enter_up.wav"
+        ]
+      },
+      "backspace": {
+        "down": [
+          "backspace_down.wav"
+        ],
+        "up": [
+          "backspace_up.wav"
+        ]
+      },
+      "modifier": {
+        "down": [
+          "modifier_down.wav"
+        ],
+        "up": [
+          "modifier_up.wav"
+        ]
+      }
+    }
+  }
+]

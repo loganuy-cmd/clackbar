@@ -1,0 +1,61 @@
+{
+  "id": "ibm-buckling-spring",
+  "name": "IBM Buckling Spring",
+  "brand": "IBM Model M",
+  "category": "Clicky",
+  "feelTags": [
+    "Vintage",
+    "Pingy",
+    "Model M"
+  ],
+  "accentHex": "#D97706",
+  "description": "Legendary 1980s IBM Model M buckling coil spring with metallic ring and clack.",
+  "author": "Thomas Lai (tplai)",
+  "license": "MIT",
+  "samples": {
+    "alpha": {
+      "down": [
+        "alpha_down_0.wav",
+        "alpha_down_1.wav",
+        "alpha_down_2.wav",
+        "alpha_down_3.wav",
+        "alpha_down_4.wav"
+      ],
+      "up": [
+        "alpha_up_0.wav"
+      ]
+    },
+    "space": {
+      "down": [
+        "space_down.wav"
+      ],
+      "up": [
+        "space_up.wav"
+      ]
+    },
+    "enter": {
+      "down": [
+        "enter_down.wav"
+      ],
+      "up": [
+        "enter_up.wav"
+      ]
+    },
+    "backspace": {
+      "down": [
+        "backspace_down.wav"
+      ],
+      "up": [
+        "backspace_up.wav"
+      ]
+    },
+    "modifier": {
+      "down": [
+        "modifier_down.wav"
+      ],
+      "up": [
+        "modifier_up.wav"
+      ]
+    }
+  }
+}

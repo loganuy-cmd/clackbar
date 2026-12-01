@@ -1,0 +1,62 @@
+{
+  "id": "cherry-mx-brown",
+  "name": "Cherry MX Brown (PBT)",
+  "brand": "Cherry",
+  "category": "Tactile",
+  "feelTags": [
+    "Tactile",
+    "Light",
+    "PBT"
+  ],
+  "accentHex": "#B45309",
+  "description": "Classic light tactile bump recorded with textured PBT keycaps for balanced everyday typing.",
+  "author": "Hai Nguyen (Mechvibes) / Thomas Lai",
+  "license": "MIT",
+  "samples": {
+    "alpha": {
+      "down": [
+        "alpha_down_0.wav",
+        "alpha_down_1.wav",
+        "alpha_down_2.wav",
+        "alpha_down_3.wav",
+        "alpha_down_4.wav",
+        "alpha_down_5.wav"
+      ],
+      "up": [
+        "alpha_up_0.wav"
+      ]
+    },
+    "space": {
+      "down": [
+        "space_down.wav"
+      ],
+      "up": [
+        "space_up.wav"
+      ]
+    },
+    "enter": {
+      "down": [
+        "enter_down.wav"
+      ],
+      "up": [
+        "enter_up.wav"
+      ]
+    },
+    "backspace": {
+      "down": [
+        "backspace_down.wav"
+      ],
+      "up": [
+        "backspace_up.wav"
+      ]
+    },
+    "modifier": {
+      "down": [
+        "modifier_down.wav"
+      ],
+      "up": [
+        "modifier_up.wav"
+      ]
+    }
+  }
+}
